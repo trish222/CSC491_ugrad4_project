@@ -165,6 +165,34 @@ def choose(history, test):
         picks[label] = [project["idX"] for project in shortlist(history, test, 4, weights)]
     return picks
 
+def fix(history, test):
+    proposal = test[0]
+    baseline = guess(history, [proposal])
+    targets = typical(history)
+
+    options = []
+    for feature in ("tool", "pmat", "docu"):
+        current = proposal[feature]
+        if current not in LEVELS:
+            continue
+        seen_ratings = {row[feature] for row in history}
+        better_ratings = seen_ratings.intersection(LEVELS[LEVELS.index(current) + 1:])
+        for new in better_ratings:
+            steps = LEVELS.index(new) - LEVELS.index(current)
+            changed = dict(proposal, **{feature: new})
+            options.append((steps, feature, new, guess(history, [changed])))
+
+    result = {"baseline": baseline}
+    for metric, goal in (("effort_person_months", "Effort-"), ("defects", "Defects-")):
+        feasible = []
+        for option in options:
+            value = option[3][metric]
+            if value <= targets[goal] and value < baseline[metric]:
+                feasible.append(option)
+        result[metric] = min(feasible, default=None,
+                             key=lambda option: (option[0], option[3][metric], option[1]))
+    return result
+
 
 SKILLS = {"remember": remember,
           "guess": guess,
@@ -172,7 +200,8 @@ SKILLS = {"remember": remember,
           "flow": flow,
           "blame": blame,
           "justify": justify,
-          "choose": choose}
+          "choose": choose,
+          "fix": fix}
 
 
 
