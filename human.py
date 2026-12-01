@@ -1,0 +1,64 @@
+"""Team-written control for the NASA93 project planning skills."""
+import argparse
+import csv
+import json
+from pathlib import Path
+from random import Random
+from statistics import mean, median
+
+DATA = Path(__file__).parent / "data" / "nasa93dem.csv"
+GOALS = ("Kloc+", "Effort-", "Defects-")
+
+def load():
+    with DATA.open(newline="") as f:
+        rows = list(csv.DictReader(f))
+    return [{k: float(v) if k in GOALS else v.strip() for k, v in row.items()}
+            for row in rows]
+
+def split(seed):
+    rows = load()
+    Random(seed).shuffle(rows)
+    holdout_ids = {row["idX"] for row in rows[:20]}
+    history = [row for row in rows if row["idX"] not in holdout_ids]
+    holdout = [row for row in rows if row["idX"] in holdout_ids]
+    return history, holdout    
+
+def distance(a, b):
+    keys = [k for k in a if k.islower() and a[k] != "?" and b[k] != "?"]
+    return mean(a[k] != b[k] for k in keys) if keys else 1.0
+
+def peers(row, history, count=5):
+    return sorted(history, key=lambda other: distance(row, other))[:count]
+
+def typical(rows):
+    return {k: median(r[k] for r in rows) for k in GOALS}
+
+def score(row, history):
+    gaps = []
+    for k in GOALS:
+        lo = min(r[k] for r in history)
+        hi = max(r[k] for r in history)
+        ideal = hi if k.endswith("+") else lo
+        gaps.append(abs(row[k] - ideal) / (hi - lo or 1))
+    return max(gaps)
+
+#skills
+
+def remember(history, test):
+    best = sorted(history, key=lambda r: score(r, history))[:5]
+    return {"strong_projects": [r["idX"] for r in best],
+            "typical_near_proposal": typical(peers(test[0], history))}
+
+SKILLS = {"remember": remember}
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("skill", choices=SKILLS)
+    parser.add_argument("--seed", type=int, default=491)
+    args = parser.parse_args()
+    print(json.dumps(SKILLS[args.skill](*split(args.seed)), indent=2))
+
+
+if __name__ == "__main__":
+    main()
