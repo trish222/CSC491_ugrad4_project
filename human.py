@@ -207,6 +207,28 @@ def spot(history, test):
     return {"proposals_to_review": [project["idX"] for project in far[:3]],
             "records_to_double_check": [project["idX"] for project in unusual[:3]]}
 
+def race(history, test):
+    targets = typical(history)
+    effort_target = targets["Effort-"]
+    defect_target = targets["Defects-"]
+
+    peer_error = mean(abs(residual(project, history, "Effort-")) for project in test)
+    typical_error = mean(abs(project["Effort-"] - effort_target) for project in test)
+
+    picks = {"shortlist": shortlist(history, test, 4, (0, 1, 1)),
+             "random": Random(491).sample(test, 4)}
+
+    hits = {}
+    for label, projects in picks.items():
+        hits[label] = sum(1 for project in projects
+                          if project["Effort-"] <= effort_target
+                          and project["Defects-"] <= defect_target)
+
+    return {"effort_mae": {"peer_estimate": peer_error,
+                           "typical_effort": typical_error},
+            "review_budget": 4,
+            "hits": hits}
+
 
 SKILLS = {"remember": remember,
           "guess": guess,
@@ -216,7 +238,8 @@ SKILLS = {"remember": remember,
           "justify": justify,
           "choose": choose,
           "fix": fix,
-          "spot": spot}
+          "spot": spot,
+          "race": race}
 
 
 
