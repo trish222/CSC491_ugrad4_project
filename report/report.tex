@@ -1,0 +1,153 @@
+\documentclass[acmsmall,nonacm]{acmart}
+\usepackage{tikz}
+\usepackage{tabularx}
+\settopmatter{printacmref=false,printfolios=true}
+\pagestyle{plain}
+\title{Does Reuse Shrink the Code? Ten Skills for NASA Project Planning}
+\author{}
+\authorsaddresses{}
+
+\begin{document}
+\maketitle
+\noindent U4 group: Trish Nguyen, Tram Nguyen\par
+\noindent Repository \url{https://github.com/trish222/CSC491_ugrad4_project}
+
+\section{Hypotheses}
+\textbf{The Timm hypothesis.} Neuro-symbolic systems improve when
+their symbolic half is factored into small reusable structures.
+The ten skills are synonyms: one machine (cluster, tree, leaf) wearing ten hats. Hence an LLM, or
+a human, extends a well-factored library with less new code, and
+fewer errors, than a monolithic one.
+
+\textbf{The rival.} The ten skills are ten separate problems. Factoring
+buys nothing: skill i+1 costs about the same whoever writes it,
+and whatever library sits underneath.
+
+Our client is a software project manager estimating staffing, effort, and defects from MOOT's
+93 NASA project records.\footnote{Dataset \url{https://github.com/timm/moot}, pinned at \texttt{ca616386}.} Falling shares of added code on later steps, especially with
+reuse, would support Timm's prediction. Roughly flat profiles would favor the rival.
+We also measure whether the generated demos execute successfully.
+
+\section{Requirements}
+The lecturer-approved requirements cover two manager questions per skill.
+\begin{center}
+\footnotesize
+\renewcommand{\arraystretch}{.96}
+\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\linewidth}{@{}l*{2}{>{\raggedright\arraybackslash}X}@{}}
+\toprule
+Skill & Manager question & Manager question \\
+\midrule
+\input{requirements.tex}
+\end{tabularx}
+\end{center}
+
+\clearpage
+\section{Methods}
+We crossed three Python backgrounds (standard library, scikit-learn, and Python ezr)
+with two instructions (implement independently, or reuse earlier modules when useful).
+Every prompt included the two requirements, the CSV schema, and earlier parsed code
+from the same trial. The seventh treatment is the team's hand-written reuse control.
+The team added each skill to one shared Python module. Later skills reused the split, peer matching, median outcomes, and scoring where applicable.
+
+We attempted ten independent trials per LLM treatment and saved 600 responses.
+Codex CLI 0.167.2 invoked GPT-6 Luna once per skill in a fresh temporary working
+directory using ephemeral sessions with memory and user configuration disabled.
+There was one timed-out request that was retried from the last checkpoint.
+The prompts require a shuffled holdout consisting of the first twenty rows and all
+rows with the same project IDs. Predictors exclude ignored columns and outcomes.
+
+We counted added source lines excluding blanks and full-line comments. For each
+trial with ten parsed modules, we divided each step's count by that trial's total
+and plotted the treatment median at each step. For the human ladder (one implementation), we
+counted added lines in \texttt{human.py} from \texttt{human-base} through
+\texttt{step10} and plotted each step's share of the 218 added lines. The course Lua \texttt{same}
+function combines Cohen's effect size, Kolmogorov--Smirnov, and Cliff's delta.
+We applied it to every pair of LLM treatments at each step. Each of the 60
+human-to-LLM step comparisons has insufficient replication for \texttt{same}. An isolated runtime
+check called each demo on the NASA CSV at seeds 491, 492, and 493, checking for
+a nonempty, finite JSON dictionary within 30 seconds across all three invocations.
+
+Both Python ezr treatments received the same pinned default library with a NASA
+oracle. It fills masked outcomes from the median results of five nearest complete
+training projects. In the course Lua experiment, \texttt{TBL:label} calls the same
+kind of simulator through \texttt{i.model}. We tested 64 random combinations of
+\texttt{few}, \texttt{p}, \texttt{keepf}, \texttt{leaf}, \texttt{maxd},
+\texttt{more}, and \texttt{stop} on ten tuning seeds, holding the label budget
+at 12 and the finalist count at three. Ezr ranked the configurations on mean
+regret and labels. We evaluated the selected setting and defaults on ten new seeds
+with disjoint project IDs between calibration, tuning, and evaluation.
+
+\section{Results}
+\input{profile.tex}
+\clearpage
+\noindent The final experiment saved \textbf{600 Luna responses} from 60 full
+trials (six treatments, ten repeats, ten skills). The 594 responses that parsed
+contained \textbf{117,236 new lines of code} in total, excluding blank lines and
+full-line comments. Six syntax failures left 54 fully parsed trials for the
+chart. The human steps added 49, 5, 25, 19, 21, 26, 15, 27, 12, and 19 lines.
+The \texttt{same.csv} file records all 150 stepwise LLM comparisons.
+
+\begin{center}
+\small
+\begin{tabular}{@{}llrrrrrrrrrr@{}}
+\toprule
+Background & Complete trials & 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9 & 10 \\
+\midrule
+Python & 9 / 9 & + & $-$ & $-$ & $-$ & = & + & + & + & $-$ & + \\
+scikit-learn & 9 / 10 & + & $-$ & + & $-$ & + & $-$ & = & + & + & + \\
+Python ezr & 7 / 10 & = & $-$ & = & = & + & $-$ & = & + & = & $-$ \\
+Human vs. LLM & 1 / -- & \multicolumn{10}{c}{Insufficient replication} \\
+\bottomrule
+\end{tabular}
+\end{center}
+\noindent Complete-trial counts are without reuse / with reuse. A $-$ or + means
+\texttt{same} returned false and the median code share was lower or higher with
+reuse, respectively. An = means \texttt{same} returned true.
+The ten step numbers follow the requirements table order.
+
+\begin{center}
+\small
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Background & Independent median LOC / passed & Reuse median LOC / passed \\
+\midrule
+Python & 2,495 / 95/100 & 1,977 / 90/100 \\
+scikit-learn & 2,477 / 37/100 & 2,067 / 55/100 \\
+Python ezr & 1,488 / 85/100 & 1,435.5 / 76/100 \\
+\bottomrule
+\end{tabular}
+\end{center}
+\noindent Median LOC is the median total across fully parsed trials. Passed counts are
+out of 100 requested demos per treatment. Across 600 requests, 438 passed, 156
+failed at runtime, and six failed to parse. The human control added 218 lines
+and passed 30/30 demo runs across three seeds. The Lua
+defaults and tuned setting had median regret 0.01192 and 0.01266, respectively.
+Course \texttt{same} returned false for the regret comparison. Lower regret is better.
+
+\section{Discussion}
+Asking Luna to reuse earlier code did not make later steps consistently smaller.
+Of the 30 comparisons within the same library, reuse lowered a step's share of
+new code in 10, raised it in 13, and gave similar results in 7. Step 2 was
+smaller with reuse in all three libraries. Across the ten steps, the results
+favor the rival explanation for Luna. The reuse groups had lower median total line counts in all three libraries.
+The per-step statistical comparisons concern shares of code, so those total-line
+differences remain descriptive.
+
+Our team wrote 49 of its 218 added lines in step 1 (22.5\%). Every later step
+used fewer lines than step 1, though the counts rose and fell. That pattern
+fits the idea that the first skill pays for shared setup. With one team
+implementation, we can describe the pattern. We have too few human trials
+to test a difference against Luna. The Lua settings chosen during tuning
+also performed worse than the defaults on held-out projects.
+
+\textbf{AI disclosure.} Codex drafted the requirements, pilot, experiment and
+validation tooling, and this report. The team wrote the code in \texttt{human.py}. GPT-6 Luna wrote the 600 treatment
+responses. Pilot tests caught duplicate project ID 29 crossing the original
+row-based split. The pilot now splits by ID. The smoke test also caught a
+generated scikit-learn demo that unpacked an empty list as a dictionary.
+Final validation recorded the generated failures as observed. Runtime checks
+establish execution and output format. They do not independently certify how
+well each demo answers its customer questions.
+
+\end{document}
