@@ -76,9 +76,32 @@ def certify(history, test):
     return {"analyst_capability": matched_comparison(history, "acap", "Effort-"),
             "tool_support": matched_comparison(history, "tool", "Defects-")}
 
+def flow(history, test):
+    targets = typical(history)
+    effort_target = targets["Effort-"]
+    defect_target = targets["Defects-"]
+
+    met_count = 0
+    arrivals = []
+    for project in test:
+        predicted_effort = guess(history, [project])["effort_person_months"]
+
+        if project["Effort-"] <= effort_target and project["Defects-"] <= defect_target:
+            met_count += 1
+
+        arrivals.append({
+            "project": project["idX"],
+            "met_targets_so_far": met_count,
+            "budget_alert": predicted_effort > effort_target,
+        })
+    return {"targets": targets, "arrivals": arrivals}
+
+
 SKILLS = {"remember": remember,
           "guess": guess,
-          "certify": certify}
+          "certify": certify,
+          "flow": flow,
+          }
 
 
 
