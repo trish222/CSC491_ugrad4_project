@@ -49,7 +49,14 @@ def remember(history, test):
     return {"strong_projects": [r["idX"] for r in best],
             "typical_near_proposal": typical(peers(test[0], history))}
 
-SKILLS = {"remember": remember}
+def guess(history, test):
+    t = typical(peers(test[0], history))
+    return {"effort_person_months": t["Effort-"], "defects": t["Defects-"]}
+
+SKILLS = {"remember": remember,
+          "guess": guess}
+
+
 
 
 def main():
