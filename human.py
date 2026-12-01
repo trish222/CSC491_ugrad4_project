@@ -5,6 +5,7 @@ import json
 from math import comb
 from pathlib import Path
 from random import Random
+from collections import Counter
 from statistics import mean, median
 
 DATA = Path(__file__).parent / "data" / "nasa93dem.csv"
@@ -61,6 +62,9 @@ def matched_comparison(history, feature, goal):
     return {"pairs": len(gaps), "median_difference": median(gaps) if gaps else None,
             "sign_test_p": p, "evidence_of_lower_outcome": wins > losses and p <= 0.025}
 
+def residual(row, history, goal):
+    return row[goal] - typical(peers(row, history))[goal]
+
 #skills
 
 def remember(history, test):
@@ -96,12 +100,34 @@ def flow(history, test):
         })
     return {"targets": targets, "arrivals": arrivals}
 
+def blame(history, test):
+    worst = max(test, key=lambda project: residual(project, history, "Effort-"))
+    worst_peers = peers(worst, history)
+
+    differences = {}
+    for feature in worst:
+        if feature.islower() and all(peer[feature] != worst[feature] for peer in worst_peers):
+            differences[feature] = worst[feature]
+
+    by_defects = sorted(test, key=lambda project: residual(project, history, "Defects-"))
+    defect_outliers = by_defects[-5:]
+
+    conditions = Counter()
+    for project in defect_outliers:
+        for feature in project:
+            if feature.islower() and project[feature] != "?":
+                conditions[f"{feature}={project[feature]}"] += 1
+
+    return {"effort_project": worst["idX"],
+            "effort_differences": differences,
+            "frequent_conditions_for_defect_outliers": conditions.most_common(8)}
+
 
 SKILLS = {"remember": remember,
           "guess": guess,
           "certify": certify,
           "flow": flow,
-          }
+          "blame": blame}
 
 
 
