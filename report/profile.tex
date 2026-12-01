@@ -1,0 +1,25 @@
+\begin{center}
+\definecolor{pythonline}{HTML}{0759B8}
+\definecolor{sklearnline}{HTML}{C2410C}
+\definecolor{ezrline}{HTML}{007F65}
+\definecolor{humanline}{HTML}{6A1BA1}
+\begin{tikzpicture}[x=.48in,y=.077in, font=\footnotesize, line cap=round]
+\foreach \y in {0,5,10,15,20,25} {\draw[gray!32] (.7,\y) -- (10.3,\y); \node[left] at (.7,\y) {\y};}
+\draw[->] (.7,0) -- (.7,25.7) node[above right] {Share of new code (\%)};
+\draw[->] (.7,0) -- (10.5,0);
+\foreach \x in {1,...,10} {\node[below] at (\x,0) {\x};}
+\node[below] at (5.5,-1.8) {Step};
+\draw[pythonline,dash pattern=on 4pt off 2pt,line width=1pt] (1,8.108) -- (2,7.684) -- (3,11.102) -- (4,9.173) -- (5,11.729) -- (6,11.816) -- (7,7.297) -- (8,11.078) -- (9,11.206) -- (10,10.939);
+\draw[pythonline,solid,line width=1.15pt] (1,8.350) -- (2,5.733) -- (3,9.691) -- (4,8.417) -- (5,12.180) -- (6,12.075) -- (7,8.733) -- (8,11.381) -- (9,11.162) -- (10,11.800);
+\node[anchor=west,text=pythonline] at (1,-4.2) {Python};
+\draw[sklearnline,dash pattern=on 4pt off 2pt,line width=1pt] (1,8.447) -- (2,7.419) -- (3,9.141) -- (4,8.640) -- (5,10.680) -- (6,12.673) -- (7,7.659) -- (8,11.756) -- (9,11.021) -- (10,10.104);
+\draw[sklearnline,solid,line width=1.15pt] (1,8.624) -- (2,5.687) -- (3,10.005) -- (4,8.619) -- (5,11.877) -- (6,10.957) -- (7,7.978) -- (8,11.885) -- (9,12.647) -- (10,12.026);
+\node[anchor=west,text=sklearnline] at (4,-4.2) {scikit-learn};
+\draw[ezrline,dash pattern=on 4pt off 2pt,line width=1pt] (1,8.806) -- (2,7.056) -- (3,10.417) -- (4,7.732) -- (5,11.160) -- (6,12.401) -- (7,8.422) -- (8,12.425) -- (9,12.246) -- (10,11.044);
+\draw[ezrline,solid,line width=1.15pt] (1,8.800) -- (2,6.355) -- (3,10.234) -- (4,7.358) -- (5,12.051) -- (6,11.054) -- (7,8.433) -- (8,12.921) -- (9,12.460) -- (10,10.464);
+\node[anchor=west,text=ezrline] at (7.4,-4.2) {Python ezr};
+\draw[humanline,dash pattern=on .7pt off 2.8pt,line width=1.45pt] (1,22.477) -- (2,2.294) -- (3,11.468) -- (4,8.716) -- (5,9.633) -- (6,11.927) -- (7,6.881) -- (8,12.385) -- (9,5.505) -- (10,8.716);
+\node[anchor=west,text=humanline] at (9.1,-4.2) {Human};
+\end{tikzpicture}
+\par\small Solid = reuse requested. Dashed = independent. Dotted = human.
+\end{center}

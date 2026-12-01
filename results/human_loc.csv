@@ -1,0 +1,11 @@
+step,skill,from_tag,to_tag,new_loc,new_loc_percent
+1,remember,human-base,step1,49,22.477064
+2,guess,step1,step2,5,2.293578
+3,certify,step2,step3,25,11.467890
+4,flow,step3,step4,19,8.715596
+5,blame,step4,step5,21,9.633028
+6,justify,step5,step6,26,11.926606
+7,choose,step6,step7,15,6.880734
+8,fix,step7,step8,27,12.385321
+9,spot,step8,step9,12,5.504587
+10,race,step9,step10,19,8.715596

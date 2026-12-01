@@ -67,10 +67,33 @@ the pilot tests. The first pilot split shuffled and sliced by row. A test caught
 two records sharing project ID 29 and identical predictor values on opposite
 sides of the split. The follow-up groups records by ID when holding projects out.
 
-The team-authored control, real LLM trials, course `same` comparisons, ezr oracle
-and tuning, and final ACM PDF are pending. The pilot's checked-in tags record
-development before the duplicate-ID fix. The current branch runs the corrected
-evaluation split.
+GPT-6 Luna generated the 600 measured LLM responses. The team wrote
+`human.py`. Codex also assisted with experiment analysis, runtime checks,
+and report preparation. The pilot tags predate the duplicate-ID fix.
+
+## Human control
+
+Fetch the pinned dataset once with `python3 fetch_data.py`, then run each
+demo from the repository root. The default seed is 491.
+
+```sh
+python3 human.py remember
+python3 human.py guess
+python3 human.py certify
+python3 human.py flow
+python3 human.py blame
+python3 human.py justify
+python3 human.py choose
+python3 human.py fix
+python3 human.py spot
+python3 human.py race
+```
+
+Run `python3 -m unittest discover -s tests` to check the pilot and run all ten
+human demos at seeds 491, 492, and 493. The human code counts are in
+[human_loc.csv](results/human_loc.csv), measured from the `human-base` through
+`step10` tags. The [three-page ACM report](report/report.pdf) includes the
+human control and the six Luna treatments.
 
 Dataset source: [MOOT](https://github.com/timm/moot) at
 `ca6163861db7b231824ecabc11b15a492b75df34`.
