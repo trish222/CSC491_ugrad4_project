@@ -122,12 +122,44 @@ def blame(history, test):
             "effort_differences": differences,
             "frequent_conditions_for_defect_outliers": conditions.most_common(8)}
 
+def justify(history, test):
+    budget = typical(history)["Effort-"]
+
+    predicted = {}
+    for project in test:
+        predicted[project["idX"]] = guess(history, [project])["effort_person_months"]
+
+    ranked = sorted(test, key=lambda project: predicted[project["idX"]])
+    under = [project for project in ranked if predicted[project["idX"]] <= budget]
+    over = [project for project in ranked if predicted[project["idX"]] > budget]
+
+    pairs = [(a, b) for a in under for b in over]
+    closest = min(pairs, key=lambda pair: distance(*pair), default=None)
+
+    shown = [test[0]]
+    if closest:
+        shown += list(closest)
+
+    evidence = []
+    for project in shown:
+        evidence.append({
+            "project": project["idX"],
+            "estimate": guess(history, [project]),
+            "past_projects": [{"id": peer["idX"], "effort": peer["Effort-"]}
+                              for peer in peers(project, history)],
+        })
+
+    return {"budget": budget,
+            "opposite_ratings_found": closest is not None,
+            "evidence": evidence}
+
 
 SKILLS = {"remember": remember,
           "guess": guess,
           "certify": certify,
           "flow": flow,
-          "blame": blame}
+          "blame": blame,
+          "justify": justify}
 
 
 
