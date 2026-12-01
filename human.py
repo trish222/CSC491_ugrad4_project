@@ -2,12 +2,14 @@
 import argparse
 import csv
 import json
+from math import comb
 from pathlib import Path
 from random import Random
 from statistics import mean, median
 
 DATA = Path(__file__).parent / "data" / "nasa93dem.csv"
 GOALS = ("Kloc+", "Effort-", "Defects-")
+LEVELS = ("vl", "l", "n", "h", "vh", "xh")
 
 def load():
     with DATA.open(newline="") as f:
@@ -23,8 +25,8 @@ def split(seed):
     holdout = [row for row in rows if row["idX"] in holdout_ids]
     return history, holdout    
 
-def distance(a, b):
-    keys = [k for k in a if k.islower() and a[k] != "?" and b[k] != "?"]
+def distance(a, b, exclude=()):
+    keys = [k for k in a if k.islower() and k not in exclude and a[k] != "?" and b[k] != "?"]
     return mean(a[k] != b[k] for k in keys) if keys else 1.0
 
 def peers(row, history, count=5):
@@ -42,6 +44,23 @@ def score(row, history):
         gaps.append(abs(row[k] - ideal) / (hi - lo or 1))
     return max(gaps)
 
+def matched_comparison(history, feature, goal):
+    high = [r for r in history if r[feature] in LEVELS[3:]]
+    low = [r for r in history if r[feature] in LEVELS[:3]]
+    gaps = []
+    for row in high:
+        if not low:
+            break
+        peer = min(low, key=lambda o: distance(row, o, (feature,)))
+        low.remove(peer)
+        gaps.append(row[goal] - peer[goal])
+    wins = sum(g < 0 for g in gaps)
+    losses = sum(g > 0 for g in gaps)
+    n = wins + losses
+    p = min(1.0, 2 * sum(comb(n, i) for i in range(min(wins, losses) + 1)) / 2 ** n)
+    return {"pairs": len(gaps), "median_difference": median(gaps) if gaps else None,
+            "sign_test_p": p, "evidence_of_lower_outcome": wins > losses and p <= 0.025}
+
 #skills
 
 def remember(history, test):
@@ -53,8 +72,13 @@ def guess(history, test):
     t = typical(peers(test[0], history))
     return {"effort_person_months": t["Effort-"], "defects": t["Defects-"]}
 
+def certify(history, test):
+    return {"analyst_capability": matched_comparison(history, "acap", "Effort-"),
+            "tool_support": matched_comparison(history, "tool", "Defects-")}
+
 SKILLS = {"remember": remember,
-          "guess": guess}
+          "guess": guess,
+          "certify": certify}
 
 
 
