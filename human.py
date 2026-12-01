@@ -36,13 +36,13 @@ def peers(row, history, count=5):
 def typical(rows):
     return {k: median(r[k] for r in rows) for k in GOALS}
 
-def score(row, history):
+def score(row, history, weights=(1, 1, 1)):
     gaps = []
-    for k in GOALS:
+    for k, w in zip(GOALS, weights):
         lo = min(r[k] for r in history)
         hi = max(r[k] for r in history)
         ideal = hi if k.endswith("+") else lo
-        gaps.append(abs(row[k] - ideal) / (hi - lo or 1))
+        gaps.append(w * abs(row[k] - ideal) / (hi - lo or 1))
     return max(gaps)
 
 def matched_comparison(history, feature, goal):
@@ -64,6 +64,10 @@ def matched_comparison(history, feature, goal):
 
 def residual(row, history, goal):
     return row[goal] - typical(peers(row, history))[goal]
+
+def shortlist(history, proposals, budget, weights):
+    return sorted(proposals,
+                  key=lambda row: score(typical(peers(row, history)), history, weights))[:budget]
 
 #skills
 
@@ -153,13 +157,22 @@ def justify(history, test):
             "opposite_ratings_found": closest is not None,
             "evidence": evidence}
 
+def choose(history, test):
+    strategies = {"effort_and_defects": (0, 1, 1),
+                  "defects_first": (0, 0.25, 1)}
+    picks = {}
+    for label, weights in strategies.items():
+        picks[label] = [project["idX"] for project in shortlist(history, test, 4, weights)]
+    return picks
+
 
 SKILLS = {"remember": remember,
           "guess": guess,
           "certify": certify,
           "flow": flow,
           "blame": blame,
-          "justify": justify}
+          "justify": justify,
+          "choose": choose}
 
 
 
