@@ -193,6 +193,20 @@ def fix(history, test):
                              key=lambda option: (option[0], option[3][metric], option[1]))
     return result
 
+def spot(history, test):
+    def nearest_gap(project):
+        closest = peers(project, history, 1)[0]
+        return distance(project, closest)
+
+    def defect_surprise(project):
+        return abs(residual(project, history, "Defects-"))
+
+    far = sorted(test, key=nearest_gap, reverse=True)
+    unusual = sorted(test, key=defect_surprise, reverse=True)
+
+    return {"proposals_to_review": [project["idX"] for project in far[:3]],
+            "records_to_double_check": [project["idX"] for project in unusual[:3]]}
+
 
 SKILLS = {"remember": remember,
           "guess": guess,
@@ -201,7 +215,8 @@ SKILLS = {"remember": remember,
           "blame": blame,
           "justify": justify,
           "choose": choose,
-          "fix": fix}
+          "fix": fix,
+          "spot": spot}
 
 
 
